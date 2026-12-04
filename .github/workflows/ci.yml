@@ -1,0 +1,9 @@
+name: CI/CD Cadastro de Clientes
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+  packages: write
