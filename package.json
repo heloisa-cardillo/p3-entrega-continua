@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
-    "start": "node dist/server.js"
+    "start": "node dist/server.js",
+    "lint": "eslint src --ext .ts"
   },
   "dependencies": {
     "dotenv": "^16.4.7",
@@ -15,6 +16,9 @@
   },
   "devDependencies": {
     "@types/node": "^22.13.4",
+    "@typescript-eslint/eslint-plugin": "^8.74.0",
+    "@typescript-eslint/parser": "^8.74.0",
+    "eslint": "^9.39.5",
     "tsx": "^4.19.3",
     "typescript": "^5.7.3"
   },
