@@ -1,6 +1,9 @@
 import type { FastifyPluginAsync } from "fastify";
 import type { ClienteRepository, NovoCliente } from "./domain/cliente.js";
 
+const falhaQualidade: any = "provocar lint";
+void falhaQualidade;
+
 // Confere formato ISO e existência real da data informada.
 const dataValida = (valor: string): boolean => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(valor)) return false;
