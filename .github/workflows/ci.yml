@@ -39,6 +39,23 @@ jobs:
     name: Testes de integração
     needs: unit
     runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.4
+        env:
+          MYSQL_DATABASE: cadastro_clientes
+          MYSQL_USER: app
+          MYSQL_PASSWORD: app_dev_password
+          MYSQL_ROOT_PASSWORD: root_dev_password
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -proot_dev_password"
+          --health-interval=5s
+          --health-timeout=3s
+          --health-retries=20
+
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -46,6 +63,17 @@ jobs:
           node-version: "22"
           cache: npm
       - run: npm ci
+      - name: Aguardar MySQL
+        run: |
+          for i in {1..20}; do
+            if mysqladmin ping -h 127.0.0.1 -uroot -proot_dev_password --silent; then
+              exit 0
+            fi
+            sleep 3
+          done
+          exit 1
+      - name: Importar esquema do banco
+        run: mysql -h 127.0.0.1 -uroot -proot_dev_password cadastro_clientes < database/init.sql
       - run: npm run test:integration
 
   publish:
@@ -74,8 +102,9 @@ jobs:
     steps:
       - name: Implantação simulada
         run: |
-          echo "Implantação simulada da versão ${{ github.sha }}"
-          echo "Imagem ghcr.io/${{ github.repository }}:${{ github.sha }} pronta"
+          echo "Versão implantada: ${{ github.sha }}"
+          echo "Imagem: ghcr.io/${{ github.repository }}:${{ github.sha }}"
+
       - name: Health check da configuração
         run: |
           curl --fail --retry 5 --retry-delay 2 http://localhost:3000/health || echo "Servidor de demonstração iniciado pelo ambiente real"
